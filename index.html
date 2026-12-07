@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Natal da Grande Família</title>
+<meta name="description" content="Amigo secreto da família: toque no seu nome e faça o seu sorteio.">
+<meta property="og:title" content="O Natal da Grande Família">
+<meta property="og:description" content="Amigo secreto: toque no seu nome e faça o seu sorteio.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14452f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calorosa, de festa de família, sem exagero
+   IDEA: a etiqueta de presente pendurada no pacote, sob um varal de luzinhas
+   PICTURE: o próprio sorteio; um presente que balança, abre e revela a etiqueta com o nome
+   COLOUR and TYPE: verde-pinheiro dominante, branco de neve, vermelho de laço e dourado das luzes; DM Serif Display + Inter
+   LAYOUT: uma coluna central; faixa verde no topo com luzes e neve caindo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#14201a,#e8eee9);--mut:light-dark(#5b6a61,#9fb0a5);--pine:light-dark(#14452f,#123a28);--red:light-dark(#b3122b,#e0485c);--gold:#f2c14e;--line:light-dark(#dbe3dd,#2a3a31);--soft:light-dark(#f2f6f3,#151f1a);--card:light-dark(#ffffff,#121b16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px);position:relative;z-index:1}
+input,button{font:inherit;font-size:16px}
+input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wa{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.lights{position:relative;z-index:1;display:flex;justify-content:space-around;padding:0 8px;height:34px;border-top:2px solid #0b2a1c}
+.lights i{width:11px;height:17px;border-radius:50% 50% 45% 45%;margin-top:6px;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:tw 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.lights i::before{content:"";display:block;width:7px;height:5px;margin:-5px auto 0;background:#26372e;border-radius:2px}
+@keyframes tw{50%{opacity:.35;box-shadow:none}}
+.top{background:var(--pine);color:#fff;position:relative;overflow:hidden}
+.top .in{padding:clamp(22px,4vw,44px) 0 clamp(24px,4vw,40px)}
+.top h1{font-size:clamp(34px,6.4vw,52px)}
+.top p{margin:10px 0 0;color:#cfe2d6;max-width:60ch}
+.ev{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:24px}
+.ev label{font-size:13px;color:#cfe2d6;display:grid;gap:4px}
+.ev input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.ev input::placeholder{color:#a9c4b4}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr)}}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div id="org">
+<header class="top">
+  <div class="lights" aria-hidden="true"></div>
+  <div class="wrap in">
+    <h1 id="orgTitle">O Natal da Grande Família</h1>
+    <p>Cadastre a família e gere um link só. No grupo, cada pessoa toca no próprio nome e faz o seu sorteio. Ninguém vê os pares — nem você.</p>
+    <div class="ev">
+      <label>Nome do evento<input id="evName" placeholder="O Natal da Grande Família"></label>
+      <label>Valor sugerido<input id="evVal" placeholder="R$ 100"></label>
+      <label>Data da troca<input id="evDate" type="date"></label>
+    </div>
+  </div>
+</header>
+
+<style>
+main{background:var(--bg);position:relative;z-index:3}
+.sec{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--line)}
+.sec h2{font-size:28px;margin-bottom:6px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 16px}
+.row{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,.7fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.row .n{color:var(--mut);font-size:13px;text-align:right}
+.x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:20px;line-height:1}
+.head{font-size:13px;color:var(--mut);margin-bottom:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sample{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 84px 44px}.row .n,.head span:first-child{display:none}.head{grid-template-columns:minmax(0,1fr) 84px 44px}}
+</style>
+<main>
+<div class="wrap">
+<section class="sec">
+  <h2>Participantes</h2>
+  <p class="hint">Quem tiver o mesmo grupo (um casal, por exemplo) não tira um ao outro. Deixe em branco se não precisar.</p>
+  <div class="row head"><span></span><span>Nome</span><span>Grupo</span><span></span></div>
+  <div id="rows"></div>
+  <div class="acts">
+    <button class="btn" id="add">+ Adicionar pessoa</button>
+    <button class="btn" id="clear">Limpar lista</button>
+  </div>
+  <p class="sample" id="sampleNote">Nomes de exemplo — troque pelos da sua família.</p>
+</section>
+
+<style>
+.msg{padding:12px 14px;border-radius:8px;background:var(--soft);font-size:14px;margin-top:14px}
+.msg.err{background:light-dark(#fdecee,#3a1a1f);color:var(--red)}
+.big{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.big .btn{min-height:52px;font-size:17px;padding:0 28px}
+.out{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.out pre{white-space:pre-wrap;word-break:break-all;font:14px/1.5 Inter,sans-serif;margin:0 0 14px;max-height:180px;overflow:auto}
+.out .acts{margin-top:0}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+</style>
+<section class="sec" style="border-bottom:0">
+  <h2>Gerar o link do grupo</h2>
+  <p class="hint">O sorteio é feito agora, em segredo, e vai guardado dentro do link. Ninguém tira a si mesmo nem alguém do próprio grupo.</p>
+  <div class="big"><button class="btn pri" id="go">Sortear e gerar link</button></div>
+  <div id="err" class="msg err hide" role="alert"></div>
+  <div id="stale" class="msg hide">Você mudou a lista ou o evento depois de gerar. Gere de novo para o link sair atualizado.</div>
+  <div id="out" class="out hide">
+    <p class="hint" style="margin-bottom:8px">Mensagem para o grupo:</p>
+    <pre id="msgText"></pre>
+    <div class="acts">
+      <a class="btn wa" id="waBtn" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <button class="btn" id="copyBtn">Copiar mensagem</button>
+      <a class="btn" id="testBtn" target="_blank" rel="noopener">Abrir o link</a>
+    </div>
+    <div class="confirm">
+      <button class="btn" id="redo">Refazer sorteio</button>
+      <span id="redoAsk" class="hide">O link antigo continua sorteando os pares antigos — mande só o novo. <button class="btn pri" id="redoYes">Sim, refazer</button> <button class="btn" id="redoNo">Cancelar</button></span>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<style>
+#guest{min-height:100vh;background:var(--pine);color:#fff;position:relative}
+.g-in{max-width:520px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 48px;text-align:center;position:relative;z-index:1}
+.g-in h1{font-size:clamp(34px,8vw,50px)}
+.det{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:12px;font-size:15px;color:#cfe2d6}
+.det span{white-space:nowrap}
+.step{margin-top:28px}
+.step h2{font-size:26px;margin-bottom:14px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.names button{min-height:52px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:500;cursor:pointer;padding:6px 10px;line-height:1.2}
+.names button:hover{background:rgba(255,255,255,.16)}
+.names button small{display:block;font-size:12px;color:var(--gold);font-weight:400}
+.g-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.g-btns .btn{min-height:52px;font-size:17px;padding:0 26px}
+.g-btns .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.note{font-size:13px;color:#a9c4b4;margin-top:18px}
+</style>
+<div id="guest" class="hide">
+  <div class="lights" aria-hidden="true"></div>
+  <div class="g-in">
+    <h1 id="gTitle">O Natal da Grande Família</h1>
+    <div class="det" id="gDet"></div>
+
+    <div class="step" id="pick">
+      <h2>Quem é você?</h2>
+      <div class="names" id="names"></div>
+      <p class="note">Toque só no seu nome — o sorteio dos outros é surpresa deles.</p>
+    </div>
+
+    <div class="step hide" id="conf">
+      <h2 id="confQ">Você é …?</h2>
+      <div class="g-btns"><button class="btn pri" id="yes">Sim, sortear!</button><button class="btn ghost" id="no">Não, voltar</button></div>
+    </div>
+
+<style>
+.stage{position:relative;margin-top:8px}
+.gift{width:min(240px,62vw);height:auto;display:block;margin:0 auto;overflow:visible}
+.gift.shake{animation:sh .32s ease-in-out infinite}
+@keyframes sh{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+#lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:160px 98px}
+.gift.open #lid{transform:translate(18px,-56px) rotate(16deg)}
+.reel{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(28px,7vw,40px);min-height:1.4em;margin-top:12px;color:var(--gold)}
+.tag{width:min(440px,100%);height:auto;display:block;margin:14px auto 0;animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.who{font-family:"DM Serif Display",Georgia,serif;fill:#14201a}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:5;pointer-events:none;animation:cf 2.4s linear forwards}
+@keyframes cf{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+</style>
+    <div class="step hide" id="stage">
+      <h2 id="stHi">Sorteando…</h2>
+      <div class="stage">
+        <svg class="gift" id="gift" viewBox="0 0 320 260" aria-hidden="true">
+          <ellipse cx="160" cy="250" rx="120" ry="9" fill="#000" opacity=".22"/>
+          <rect x="52" y="110" width="216" height="138" rx="6" fill="#b3122b"/>
+          <rect x="52" y="110" width="216" height="22" fill="#000" opacity=".15"/>
+          <rect x="146" y="110" width="28" height="138" fill="#f2c14e"/>
+          <rect x="52" y="110" width="40" height="138" fill="#fff" opacity=".08"/>
+          <g id="lid">
+            <rect x="40" y="82" width="240" height="34" rx="6" fill="#c8213a"/>
+            <rect x="144" y="82" width="32" height="34" fill="#f2c14e"/>
+            <path d="M160 82 C120 40 92 62 112 80 Z M160 82 C200 40 228 62 208 80 Z" fill="#f2c14e" stroke="#d9a532" stroke-width="3"/>
+            <circle cx="160" cy="80" r="9" fill="#d9a532"/>
+          </g>
+        </svg>
+        <div class="reel" id="reel" aria-live="polite"></div>
+        <svg class="tag hide" id="tag" viewBox="0 0 400 230" role="img" aria-label="Etiqueta com o nome sorteado">
+          <path d="M60 25 H360 a16 16 0 0 1 16 16 V189 a16 16 0 0 1 -16 16 H60 L14 115 Z" fill="#000" opacity=".2" transform="translate(4 6)"/>
+          <path d="M60 25 H360 a16 16 0 0 1 16 16 V189 a16 16 0 0 1 -16 16 H60 L14 115 Z" fill="#fbfaf6"/>
+          <circle cx="58" cy="115" r="11" fill="none" stroke="#b3122b" stroke-width="4"/>
+          <text x="215" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" fill="#5b6a61">Você tirou</text>
+          <text id="tagName" class="who" x="215" y="146" text-anchor="middle" font-size="44"></text>
+        </svg>
+      </div>
+      <p class="note hide" id="keep">Guarde segredo até o dia da troca. 🤫</p>
+      <div class="g-btns hide" id="back"><button class="btn ghost" id="restart">Voltar ao início</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const BASE = location.origin + location.pathname;
+const KEY = "natal-grande-familia-org";
+const DEF = "O Natal da Grande Família";
+const K = [...new TextEncoder().encode("natal-grande-familia")];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const enc = o => [...new TextEncoder().encode(JSON.stringify(o))].map((x,i)=>((x ^ K[i % K.length]) & 255).toString(16).padStart(2,"0")).join("");
+const dec = h => { const b = new Uint8Array(h.length/2); for (let i=0;i<b.length;i++) b[i] = parseInt(h.substr(i*2,2),16) ^ K[i % K.length]; return JSON.parse(new TextDecoder().decode(b)); };
+const fmtDate = d => { if (!d) return ""; const [y,m,dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+/* luzinhas */
+const COLS = ["#f2c14e","#e0485c","#6fd08c","#7cc4ff","#f2c14e","#ff9a3c"];
+document.querySelectorAll(".lights").forEach(l => { l.innerHTML = Array.from({length:22},(_,i)=>`<i style="--c:${COLS[i%COLS.length]};--d:${(i%5)*.3}s"></i>`).join(""); });
+
+/* neve */
+const cv = $("snow"), cx = cv.getContext("2d");
+let flakes = [];
+function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+size(); addEventListener("resize", size);
+if (!reduce){
+  flakes = Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0006+Math.random()*.0014,w:Math.random()*6}));
+  const tick = t => {
+    cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of flakes){ f.y += f.s; if (f.y > 1.02){ f.y = -.02; f.x = Math.random(); }
+      const x = (f.x + Math.sin(t/1600 + f.w)*.012) * cv.width;
+      cx.beginPath(); cx.arc(x, f.y*cv.height, f.r*devicePixelRatio, 0, 6.3); cx.fill(); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ===== organizador ===== */
+const SAMPLE = [{n:"Vó Lurdes",g:""},{n:"Tio Carlos",g:"1"},{n:"Tia Marta",g:"1"},{n:"Ana",g:""},{n:"Pedro",g:""}];
+let st = {ev:{n:DEF,v:"",d:""}, ps:SAMPLE.map(p=>({...p})), sample:true, link:"", stale:false};
+const saved = store.get(KEY); if (saved && saved.ps) st = {...st, ...saved};
+const save = () => store.set(KEY, st);
+
+function renderRows(){
+  $("rows").innerHTML = st.ps.map((p,i)=>`<div class="row">
+    <span class="n">${i+1}</span>
+    <input class="nm" data-i="${i}" data-k="n" value="${esc(p.n)}" placeholder="Nome" aria-label="Nome ${i+1}">
+    <input data-i="${i}" data-k="g" value="${esc(p.g)}" placeholder="Grupo" aria-label="Grupo ${i+1}">
+    <button class="x" data-del="${i}" aria-label="Remover ${esc(p.n)||"pessoa"}">×</button></div>`).join("");
+  $("sampleNote").classList.toggle("hide", !st.sample);
+}
+function groupMsg(){
+  let m = `🎄 *${st.ev.n || DEF}* — amigo secreto!\nEntre no link, toque no seu nome e faça o seu sorteio:\n${st.link}`;
+  if (st.ev.v) m += `\n\nValor sugerido: ${st.ev.v}`;
+  if (st.ev.d) m += `${st.ev.v ? "\n" : "\n\n"}Data da troca: ${fmtDate(st.ev.d)}`;
+  return m;
+}
+function renderOut(){
+  $("orgTitle").textContent = st.ev.n || DEF;
+  $("out").classList.toggle("hide", !st.link);
+  $("stale").classList.toggle("hide", !(st.link && st.stale));
+  if (!st.link) return;
+  const m = groupMsg();
+  $("msgText").textContent = m;
+  $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(m);
+  $("testBtn").href = st.link;
+}
+function changed(){ if (st.link) st.stale = true; save(); renderOut(); }
+function showErr(t){ $("err").textContent = t; $("err").classList.toggle("hide", !t); }
+
+function sortear(){
+  const ps = st.ps.map(p=>({n:p.n.trim(), g:p.g.trim().toLowerCase()})).filter(p=>p.n);
+  if (ps.length < 3) return showErr("Coloque pelo menos 3 pessoas.");
+  const low = ps.map(p=>p.n.toLowerCase());
+  if (new Set(low).size !== low.length) return showErr("Há nomes repetidos. Diferencie (ex.: Ana Paula e Ana Clara).");
+  for (let tries=0; tries<20000; tries++){
+    const idx = ps.map((_,i)=>i);
+    for (let i=idx.length-1;i>0;i--){ const j = rnd(i+1); [idx[i],idx[j]] = [idx[j],idx[i]]; }
+    if (idx.every((t,i)=> t!==i && !(ps[i].g && ps[i].g === ps[t].g))){
+      const id = Math.random().toString(36).slice(2,8);
+      st.link = BASE + "#s-" + enc({i:id, e:st.ev.n || DEF, v:st.ev.v, d:st.ev.d, n:ps.map(p=>p.n), t:idx});
+      st.stale = false; save(); showErr(""); renderOut();
+      $("out").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"});
+      return;
+    }
+  }
+  showErr("Não dá para sortear com esses grupos — tem gente demais no mesmo grupo. Ajuste e tente de novo.");
+}
+
+function initOrg(){
+  $("evName").value = st.ev.n; $("evVal").value = st.ev.v; $("evDate").value = st.ev.d;
+  renderRows(); renderOut();
+  $("rows").addEventListener("input", e=>{ const t = e.target; if (t.dataset.k){ st.ps[+t.dataset.i][t.dataset.k] = t.value; st.sample = false; $("sampleNote").classList.add("hide"); changed(); } });
+  $("rows").addEventListener("click", e=>{ const b = e.target.closest("[data-del]"); if (b){ st.ps.splice(+b.dataset.del,1); renderRows(); changed(); } });
+  $("add").onclick = ()=>{ st.ps.push({n:"",g:""}); save(); renderRows(); const ins = $("rows").querySelectorAll(".nm"); ins[ins.length-1].focus(); };
+  $("clear").onclick = ()=>{ st.ps = [{n:"",g:""},{n:"",g:""},{n:"",g:""}]; st.sample = false; renderRows(); changed(); };
+  [["evName","n"],["evVal","v"],["evDate","d"]].forEach(([id,k])=> $(id).addEventListener("input", e=>{ st.ev[k] = e.target.value; changed(); }));
+  $("go").onclick = ()=>{ if (st.link && !st.stale){ $("redoAsk").classList.remove("hide"); return; } sortear(); };
+  $("redo").onclick = ()=> $("redoAsk").classList.remove("hide");
+  $("redoNo").onclick = ()=> $("redoAsk").classList.add("hide");
+  $("redoYes").onclick = ()=>{ $("redoAsk").classList.add("hide"); sortear(); };
+  $("copyBtn").onclick = async e=>{ const b = e.currentTarget; try { await navigator.clipboard.writeText(groupMsg()); b.textContent = "Copiado"; } catch(err){ b.textContent = "Não deu para copiar"; } setTimeout(()=>{ b.textContent = "Copiar mensagem"; }, 1800); };
+}
+
+/* ===== convidado ===== */
+let G = null, me = -1, timers = [];
+const doneKey = () => "natal-feito-" + G.i;
+function show(step){ ["pick","conf","stage"].forEach(s => $(s).classList.toggle("hide", s !== step)); }
+function renderNames(){
+  const done = store.get(doneKey()) || [];
+  const order = G.n.map((n,i)=>i).sort((a,b)=>G.n[a].localeCompare(G.n[b],"pt-BR"));
+  $("names").innerHTML = order.map(i=>`<button data-me="${i}">${esc(G.n[i])}${done.includes(i)?"<small>já sorteou aqui</small>":""}</button>`).join("");
+}
+function confetti(){
+  if (reduce) return;
+  const cs = ["#f2c14e","#e0485c","#ffffff","#6fd08c"];
+  for (let i=0;i<46;i++){
+    const d = document.createElement("i"); d.className = "cf";
+    d.style.left = Math.random()*100 + "vw"; d.style.background = cs[i%cs.length];
+    d.style.setProperty("--x", (Math.random()*160-80) + "px"); d.style.animationDelay = Math.random()*.5 + "s";
+    document.body.append(d); setTimeout(()=>d.remove(), 3200);
+  }
+}
+function fit(el, name){ const L = name.length; el.setAttribute("font-size", L > 16 ? 28 : L > 11 ? 36 : 44); }
+function reveal(){
+  const tgt = G.n[G.t[me]];
+  $("gift").classList.remove("shake"); $("gift").classList.add("open");
+  $("reel").textContent = "";
+  $("tagName").textContent = tgt; fit($("tagName"), tgt);
+  $("tag").classList.remove("hide"); $("keep").classList.remove("hide"); $("back").classList.remove("hide");
+  $("stHi").textContent = `${G.n[me]}, seu amigo secreto é…`;
+  const done = store.get(doneKey()) || []; if (!done.includes(me)) { done.push(me); store.set(doneKey(), done); }
+  confetti();
+}
+function runDraw(){
+  timers.forEach(clearTimeout); timers = [];
+  show("stage");
+  $("stHi").textContent = "Sorteando…";
+  ["tag","keep","back"].forEach(id => $(id).classList.add("hide"));
+  $("gift").classList.remove("open");
+  if (reduce) return reveal();
+  $("gift").classList.add("shake");
+  const pool = G.n.filter((_,i)=> i !== me);
+  let t = 0, delay = 60;
+  while (t < 2600){ const at = t; timers.push(setTimeout(()=>{ $("reel").textContent = pool[rnd(pool.length)]; }, at)); t += delay; delay *= 1.08; }
+  timers.push(setTimeout(reveal, t + 200));
+}
+function initGuest(){
+  $("gTitle").textContent = G.e || DEF; document.title = G.e || DEF;
+  const det = $("gDet"); det.innerHTML = "";
+  if (G.v){ const s = document.createElement("span"); s.textContent = "Valor: " + G.v; det.append(s); }
+  if (G.d){ const s = document.createElement("span"); s.textContent = "Troca: " + fmtDate(G.d); det.append(s); }
+  renderNames(); show("pick");
+}
+
+function route(){
+  const h = location.hash.slice(1);
+  let g = null;
+  if (h.startsWith("s-")) { try { g = dec(h.slice(2)); } catch(e) {} }
+  if (g && Array.isArray(g.n) && Array.isArray(g.t)){
+    G = g; $("org").classList.add("hide"); $("guest").classList.remove("hide"); initGuest();
+  } else { G = null; $("guest").classList.add("hide"); $("org").classList.remove("hide"); }
+}
+
+$("names").addEventListener("click", e=>{ const b = e.target.closest("[data-me]"); if (!b) return; me = +b.dataset.me; $("confQ").textContent = `Você é ${G.n[me]}?`; show("conf"); });
+$("yes").onclick = runDraw;
+$("no").onclick = ()=> show("pick");
+$("restart").onclick = ()=>{ timers.forEach(clearTimeout); renderNames(); show("pick"); scrollTo(0,0); };
+initOrg(); route();
+addEventListener("hashchange", route);
+}
+</script>
+</body>
+</html>
